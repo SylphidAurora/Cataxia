@@ -1,4 +1,4 @@
-Cataxia
+# Cataxia
 
 An application to photograph a plant, identify it using Pl@ntNet API, and match the results against a database of plants toxic to cats (data obtained via [ASPCA](https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants)).
 
