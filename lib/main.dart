@@ -4,10 +4,20 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 // import 'package:sqflite/sqflite.dart';
 // import 'package:path/path.dart';
 // import 'package:sqflite/sqflite.dart';
+// import 'dart:convert';
+// import 'package:http/http.dart';
 
-Future<void> main() async {
+Future<void> initialize() async{
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: ".env");
+  /*If implemented, also change handling in apiHandler
+    //const requiredEnvVars = ['API_KEY', 'API_URL'];
+    //if(!dotenv.isEveryDefined(requiredEnvVars)){ throw error }
+  */
+}
+
+Future<void> main() async {
+  await initialize();
   runApp(const MainApp());
 }
 
