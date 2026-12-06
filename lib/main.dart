@@ -29,38 +29,102 @@ class MainApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return const MaterialApp(
       title: "Cataxia",
-      home: ImageSelection(),
+      home: HomeScreen(),
     );
   }
 }
 
-class ImageSelection extends StatefulWidget{
-  const ImageSelection({super.key});
+class HomeScreen extends StatefulWidget{
+  const HomeScreen({super.key});
 
   @override
-  State<ImageSelection> createState() => _ImageSelectionState();
+  State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _ImageSelectionState extends State<ImageSelection>{
+class _HomeScreenState extends State<HomeScreen>{
+
+    final Map<String, bool> checkboxItems = {
+      "SciNameAndGenus": false,
+      "ToxicPrinciple": false,
+      "CommonNames": false
+    };
+
+    bool imageSelectedFromGallery = false;
+    bool showImage = false;
+
   @override
   Widget build(BuildContext context){
-    return Scaffold();
+    void toggleCheckbox(String option){
+        setState(() {
+        checkboxItems[option] = !checkboxItems[option]!;
+      });
+    }
+
+    void selectPhoto(){
+      setState(() {
+        imageSelectedFromGallery = true;
+      });
+    }
+
+    void submitPhoto(){
+
+    }
+
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            Spacer(),
+            Text(
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 18.0),
+              "You will be provided the name\nand symptoms of the plant identified\n\nYou can select additional information to retrieve.\n",
+            ),
+            CheckboxListTile(
+              title: const Text("Scientific Name and Genus"),
+              value: checkboxItems["SciNameAndGenus"],
+              onChanged: (value) => toggleCheckbox("SciNameAndGenus"),
+            ),
+            CheckboxListTile(
+              title: const Text("Toxic Principle"),
+              value: checkboxItems["ToxicPrinciple"],
+              onChanged: (value) => toggleCheckbox("ToxicPrinciple"),
+            ),
+            CheckboxListTile(
+              title: const Text("Additonal Common Names"),
+              value: checkboxItems["CommonNames"],
+              onChanged: (value) => toggleCheckbox("CommonNames"),
+            ),
+            Container(
+              width: 200,
+              height: 200,
+              child: showImage
+                  ? Image.asset("assets/sampleImage.png", fit: BoxFit.cover)
+                  : const SizedBox.shrink(),
+            ),
+            FilledButton(
+              onPressed: selectPhoto,
+              child: const Text(
+                style: TextStyle(fontSize: 18.0),
+                "Select Photo From Gallery",
+              ),
+            ),
+            Spacer(),
+            FilledButton(
+              onPressed: imageSelectedFromGallery ? submitPhoto : null,
+              child: const Text(
+                style: TextStyle(fontSize: 18.0),
+                "Submit Photo",
+              ),
+            ),
+            Spacer(flex: 2),
+          ],
+        ),
+      ),
+    );
   }
 }
 
-class AdditionalInfoScreen extends StatefulWidget{
-  const AdditionalInfoScreen({super.key});
-
-  @override
-  State<AdditionalInfoScreen> createState() => _AdditionalInfoScreenState();
-}
-
-class _AdditionalInfoScreenState extends State<AdditionalInfoScreen>{
-  @override
-  Widget build(BuildContext context){
-    return Scaffold();
-  }
-}
 
 class Loading extends StatelessWidget{
 
