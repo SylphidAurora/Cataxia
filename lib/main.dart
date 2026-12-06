@@ -28,7 +28,21 @@ class MainApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return const MaterialApp(
       title: "Cataxia",
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
+      home: ImageSelection(),
     );
+  }
+}
+
+class ImageSelection extends StatefulWidget{
+  const ImageSelection({super.key});
+
+  @override
+  State<ImageSelection> createState() => _ImageSelectionState();
+}
+
+class _ImageSelectionState extends State<ImageSelection>{
+  @override
+  Widget build(BuildContext context){
+    return Scaffold();
   }
 }
