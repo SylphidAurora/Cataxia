@@ -1,14 +1,22 @@
-//import 'dart:convert';
+import 'dart:convert';
 import 'dart:io';
-//import 'package:http/http.dart';
+import 'package:http/http.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:image_picker/image_picker.dart';
 
 class ApiHandler {
-  final String apiKey = dotenv.env['API_KEY'] ?? 'Key_Not_Found';
-  final String baseURL = dotenv.env['API_URL'] ?? 'URL_Not_Found';
+  static final String apiKey = dotenv.env['API_KEY']!;
+  static final String baseURL = dotenv.env['API_URL']!;
+  static final String endpoint = dotenv.env['ENDPOINT']!;
 
-  Future<Map<String, dynamic>> fetchData(File imgFile) async {
-    throw UnimplementedError("TODO: Implement fetchData()");
+  static Future<Map<String, dynamic>> fetchData(File imgFile) async {
+    final url = Uri.https(baseURL, endpoint, {'api-key': apiKey});
+    final response = await get(url, headers:{'Accept': 'application/json'});
+
+    if(response.statusCode == 200){
+      return jsonDecode(response.body) as Map<String,dynamic>;
+    }
+    else{
+      throw Exception('Request failed with status: ${response.statusCode}');
+    }
   }
 }
