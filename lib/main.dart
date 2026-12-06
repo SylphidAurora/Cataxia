@@ -46,3 +46,17 @@ class _ImageSelectionState extends State<ImageSelection>{
     return Scaffold();
   }
 }
+
+class AdditionalInfoScreen extends StatefulWidget{
+  const AdditionalInfoScreen({super.key});
+
+  @override
+  State<AdditionalInfoScreen> createState() => _AdditionalInfoScreenState();
+}
+
+class _AdditionalInfoScreenState extends State<AdditionalInfoScreen>{
+  @override
+  Widget build(BuildContext context){
+    return Scaffold();
+  }
+}
