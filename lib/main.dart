@@ -62,6 +62,9 @@ class _AdditionalInfoScreenState extends State<AdditionalInfoScreen>{
 }
 
 class Loading extends StatelessWidget{
+
+  const Loading ({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold();
@@ -69,6 +72,9 @@ class Loading extends StatelessWidget{
 }
 
 class Results extends StatelessWidget{
+
+  const Results ({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold();
