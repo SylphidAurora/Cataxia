@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:lottie/lottie.dart';
 // import 'package:image_picker/image_picker.dart';
 // import 'package:sqflite/sqflite.dart';
 // import 'package:path/path.dart';
@@ -67,7 +68,7 @@ class Loading extends StatelessWidget{
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold();
+    return Center(child: Lottie.asset("assets/CatLoader.json", fit: BoxFit.scaleDown));
   }
 }
 
