@@ -60,3 +60,11 @@ class _AdditionalInfoScreenState extends State<AdditionalInfoScreen>{
     return Scaffold();
   }
 }
+
+class Loading extends StatelessWidget{
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold();
+  }
+}
+
