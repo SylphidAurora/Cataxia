@@ -166,7 +166,7 @@ class Results extends StatelessWidget{
                         Spacer(),
                         if (info["CommonNames"]!) ...[ Text("Additional Common Names: "), Spacer()],
                         if (info["SciNameAndGenus"]!) ...[Text("Scientific Name & Family: "), Spacer()],
-                        if (info["ToxicPrinciple"]!) ...[Text("Scientific Name & Family: "), Spacer()],
+                        if (info["ToxicPrinciple"]!) ...[Text("Toxic Principle: "), Spacer()],
                         Text("Symptoms:"),
                         Spacer(flex: 2)
                       ],
