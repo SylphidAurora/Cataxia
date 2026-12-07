@@ -1,20 +1,12 @@
+import 'package:cataxia/api_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:lottie/lottie.dart';
-// import 'package:image_picker/image_picker.dart';
-// import 'package:sqflite/sqflite.dart';
-// import 'package:path/path.dart';
-// import 'package:sqflite/sqflite.dart';
-// import 'dart:convert';
-// import 'package:http/http.dart';
+import 'dart:io';
 
 Future<void> initialize() async{
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: ".env");
-  /*If implemented, also change handling in apiHandler
-    //const requiredEnvVars = ['API_KEY', 'API_URL'];
-    //if(!dotenv.isEveryDefined(requiredEnvVars)){ throw error }
-  */
 }
 
 Future<void> main() async {
@@ -51,6 +43,7 @@ class _HomeScreenState extends State<HomeScreen>{
 
     bool imageSelectedFromGallery = false;
     bool showImage = false;
+    bool isLoading = false;
 
   @override
   Widget build(BuildContext context){
@@ -66,12 +59,29 @@ class _HomeScreenState extends State<HomeScreen>{
       });
     }
 
-    void submitPhoto(){
-
+    Future<void> submitPhoto() async{
+      setState(() {
+        isLoading = true;
+      });
+      try{
+        Map<String, dynamic> data = await ApiHandler.fetchData(File('assets/Lily.jpg'));
+        if(!context.mounted) return;
+        Navigator.push(context, MaterialPageRoute(builder: (BuildContext context) => Results(info: checkboxItems, data: data)));
+      }
+      finally {
+        setState(() {
+        isLoading = false;
+        });
+      }
     }
 
     return Scaffold(
-      body: SafeArea(
+      body: isLoading ?
+      //Fetching Data & Loading Results
+      Center(child: Lottie.asset("assets/CatLoader.json", fit: BoxFit.scaleDown))
+      :
+      //Data to Fetch
+      SafeArea(
         child: Column(
           children: [
             Spacer(),
@@ -99,7 +109,7 @@ class _HomeScreenState extends State<HomeScreen>{
               width: 200,
               height: 200,
               child: showImage
-                  ? Image.asset("assets/sampleImage.png", fit: BoxFit.cover)
+                  ? Image.asset("assets/Lily.jpg", fit: BoxFit.cover)
                   : const SizedBox.shrink(),
             ),
             FilledButton(
@@ -125,23 +135,52 @@ class _HomeScreenState extends State<HomeScreen>{
   }
 }
 
-
-class Loading extends StatelessWidget{
-
-  const Loading ({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(child: Lottie.asset("assets/CatLoader.json", fit: BoxFit.scaleDown));
-  }
-}
-
 class Results extends StatelessWidget{
 
-  const Results ({super.key});
+  final Map<String, bool> info;
+  final Map<String, dynamic> data;
+  bool isLoading = true;
+
+
+  Results ({super.key, required this.info, required this.data});
+
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold();
+    return Scaffold(
+      body:
+        SafeArea(
+          child:
+            Column(
+              children: [
+                Container(
+                  width: 200,
+                  height: 200,
+                  child: Image.asset("assets/Lily.jpg", fit: BoxFit.cover)
+                ),
+                Row(
+                  children: [
+                    Column(
+                      children: [
+                        Text("Matched Name: "),
+                        Spacer(),
+                        if (info["CommonNames"]!) ...[ Text("Additional Common Names: "), Spacer()],
+                        if (info["SciNameAndGenus"]!) ...[Text("Scientific Name & Family: "), Spacer()],
+                        if (info["ToxicPrinciple"]!) ...[Text("Scientific Name & Family: "), Spacer()],
+                        Text("Symptoms:"),
+                        Spacer(flex: 2)
+                      ],
+                    ),
+                    Column(
+                      children: [
+                      //Retrieved Info
+                      ],
+                    )
+                  ],
+                )
+              ],
+            )
+        )
+    );
   }
 }
