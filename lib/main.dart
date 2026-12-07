@@ -34,7 +34,7 @@ class HomeScreen extends StatefulWidget{
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class checkboxItems{
+class CheckboxItems{
   static bool sciNameAndFamily = false;
   static bool toxicPrinciple = false;
   static bool commonNames = false;
@@ -51,9 +51,9 @@ class _HomeScreenState extends State<HomeScreen>{
     void toggleCheckbox(String option){
         setState(() {
         switch(option){
-          case 'SciNameAndFamily': checkboxItems.sciNameAndFamily = !checkboxItems.sciNameAndFamily;
-          case 'ToxicPrinciple': checkboxItems.toxicPrinciple = !checkboxItems.toxicPrinciple;
-          case 'CommonNames': checkboxItems.commonNames = !checkboxItems.commonNames;
+          case 'SciNameAndFamily': CheckboxItems.sciNameAndFamily = !CheckboxItems.sciNameAndFamily;
+          case 'ToxicPrinciple': CheckboxItems.toxicPrinciple = !CheckboxItems.toxicPrinciple;
+          case 'CommonNames': CheckboxItems.commonNames = !CheckboxItems.commonNames;
         }
       });
     }
@@ -98,17 +98,17 @@ class _HomeScreenState extends State<HomeScreen>{
             ),
             CheckboxListTile(
               title: const Text("Scientific Name and Family"),
-              value: checkboxItems.sciNameAndFamily,
+              value: CheckboxItems.sciNameAndFamily,
               onChanged: (value) => toggleCheckbox("SciNameAndFamily"),
             ),
             CheckboxListTile(
               title: const Text("Toxic Principle"),
-              value: checkboxItems.toxicPrinciple,
+              value: CheckboxItems.toxicPrinciple,
               onChanged: (value) => toggleCheckbox("ToxicPrinciple"),
             ),
             CheckboxListTile(
               title: const Text("Additonal Common Names"),
-              value: checkboxItems.commonNames,
+              value: CheckboxItems.commonNames,
               onChanged: (value) => toggleCheckbox("CommonNames"),
             ),
             Container(
@@ -169,9 +169,9 @@ class Results extends StatelessWidget{
                       children: [
                         Text("Matched Name: "),
                         Spacer(),
-                        if (checkboxItems.commonNames) ...[ Text("Additional Common Names: "), Spacer()],
-                        if (checkboxItems.sciNameAndFamily) ...[Text("Scientific Name & Family: "), Spacer()],
-                        if (checkboxItems.toxicPrinciple) ...[Text("Toxic Principle: "), Spacer()],
+                        if (CheckboxItems.commonNames) ...[ Text("Additional Common Names: "), Spacer()],
+                        if (CheckboxItems.sciNameAndFamily) ...[Text("Scientific Name & Family: "), Spacer()],
+                        if (CheckboxItems.toxicPrinciple) ...[Text("Toxic Principle: "), Spacer()],
                         Text("Symptoms:"),
                         Spacer(flex: 2)
                       ],
