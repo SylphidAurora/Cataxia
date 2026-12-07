@@ -1,4 +1,5 @@
 import 'package:cataxia/api_handler.dart';
+import 'package:cataxia/database_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:lottie/lottie.dart';
@@ -33,13 +34,13 @@ class HomeScreen extends StatefulWidget{
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen>{
+class checkboxItems{
+  static bool sciNameAndFamily = false;
+  static bool toxicPrinciple = false;
+  static bool commonNames = false;
+}
 
-    final Map<String, bool> checkboxItems = {
-      "SciNameAndGenus": false,
-      "ToxicPrinciple": false,
-      "CommonNames": false
-    };
+class _HomeScreenState extends State<HomeScreen>{
 
     bool imageSelectedFromGallery = false;
     bool showImage = false;
@@ -49,7 +50,11 @@ class _HomeScreenState extends State<HomeScreen>{
   Widget build(BuildContext context){
     void toggleCheckbox(String option){
         setState(() {
-        checkboxItems[option] = !checkboxItems[option]!;
+        switch(option){
+          case 'SciNameAndFamily': checkboxItems.sciNameAndFamily = !checkboxItems.sciNameAndFamily;
+          case 'ToxicPrinciple': checkboxItems.toxicPrinciple = !checkboxItems.toxicPrinciple;
+          case 'CommonNames': checkboxItems.commonNames = !checkboxItems.commonNames;
+        }
       });
     }
 
@@ -64,9 +69,10 @@ class _HomeScreenState extends State<HomeScreen>{
         isLoading = true;
       });
       try{
-        Map<String, dynamic> data = await ApiHandler.fetchData(File('assets/Lily.jpg'));
+        final data = await ApiHandler.fetchData(File('assets/Lily.jpg'));
+        DBHelper.makeQuery(data: data);
         if(!context.mounted) return;
-        Navigator.push(context, MaterialPageRoute(builder: (BuildContext context) => Results(info: checkboxItems, data: data)));
+        Navigator.push(context, MaterialPageRoute(builder: (BuildContext context) => Results(data: data)));
       }
       finally {
         setState(() {
@@ -91,18 +97,18 @@ class _HomeScreenState extends State<HomeScreen>{
               "You will be provided the name\nand symptoms of the plant identified\n\nYou can select additional information to retrieve.\n",
             ),
             CheckboxListTile(
-              title: const Text("Scientific Name and Genus"),
-              value: checkboxItems["SciNameAndGenus"],
-              onChanged: (value) => toggleCheckbox("SciNameAndGenus"),
+              title: const Text("Scientific Name and Family"),
+              value: checkboxItems.sciNameAndFamily,
+              onChanged: (value) => toggleCheckbox("SciNameAndFamily"),
             ),
             CheckboxListTile(
               title: const Text("Toxic Principle"),
-              value: checkboxItems["ToxicPrinciple"],
+              value: checkboxItems.toxicPrinciple,
               onChanged: (value) => toggleCheckbox("ToxicPrinciple"),
             ),
             CheckboxListTile(
               title: const Text("Additonal Common Names"),
-              value: checkboxItems["CommonNames"],
+              value: checkboxItems.commonNames,
               onChanged: (value) => toggleCheckbox("CommonNames"),
             ),
             Container(
@@ -137,12 +143,11 @@ class _HomeScreenState extends State<HomeScreen>{
 
 class Results extends StatelessWidget{
 
-  final Map<String, bool> info;
   final Map<String, dynamic> data;
   bool isLoading = true;
 
 
-  Results ({super.key, required this.info, required this.data});
+  Results ({super.key, required this.data});
 
 
   @override
@@ -164,9 +169,9 @@ class Results extends StatelessWidget{
                       children: [
                         Text("Matched Name: "),
                         Spacer(),
-                        if (info["CommonNames"]!) ...[ Text("Additional Common Names: "), Spacer()],
-                        if (info["SciNameAndGenus"]!) ...[Text("Scientific Name & Family: "), Spacer()],
-                        if (info["ToxicPrinciple"]!) ...[Text("Toxic Principle: "), Spacer()],
+                        if (checkboxItems.commonNames) ...[ Text("Additional Common Names: "), Spacer()],
+                        if (checkboxItems.sciNameAndFamily) ...[Text("Scientific Name & Family: "), Spacer()],
+                        if (checkboxItems.toxicPrinciple) ...[Text("Toxic Principle: "), Spacer()],
                         Text("Symptoms:"),
                         Spacer(flex: 2)
                       ],
