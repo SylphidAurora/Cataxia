@@ -1,3 +1,4 @@
+import 'package:cataxia/main.dart';
 import 'package:flutter/services.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
@@ -5,15 +6,16 @@ import 'dart:io';
 
 class DBHelper{
 
-  Database? db;
+  static Database? db;
 
-  Future<Database> get database async{
+//Initialize database when first needed
+  static Future<Database> get database async{
     if(db != null) return db!;
     db = await initDB();
     return db!;
   }
 
-  Future<Database> initDB() async{
+  static Future<Database> initDB() async{
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, 'cataxia.sqlite.db');
 
@@ -26,30 +28,50 @@ class DBHelper{
     return await openDatabase(path, readOnly: true);
   }
 
-  List<String> buildQuery(Database db, {required Map<String,bool> querySet}) {
-    final String sql;
-    final columns = <String>{'common_names', 'symptom'};
-    final joins = <String>{
-      'LEFT JOIN common_name_lookup cn ON cn.scientific_name = b.scientific_name AND cn.family = b.family',
-      'LEFT JOIN clinical_signs_lookup cs ON cs.scientific_name = b.scientific_name AND cs.family = b.family'
-    };
+//Finds the 1st result from the data retrieved by the API handler
+  static List<String> parseJsonData(Map<String, dynamic> data){
+    final results = data['results'] as List<dynamic>?;
 
-    querySet["SciNameAndGenus"]! ? columns.addAll(['scientific_name', 'family']) : null;
-    if(querySet["ToxicPrinciple"]!){
-      columns.add('toxic_principle');
-      joins.add('LEFT JOIN Toxic_Principles_Lookup t ON t.scientific_name = b.scientific_name AND t.family = b.family');
-    }
+    final firstResult = results?.first as Map<String,dynamic>;
+    final species = firstResult['species'];
+    final family = species?['family'];
 
-    sql = '''
-      SELECT ${columns.join(', ')}
-      FROM base b
-      ${joins.join('\n')}
-      ''';
+    return [species?['scientificNameWithoutAuthor'], family?['scientificNameWithoutAuthor']];
   }
 
-  Future<List> makeQuery(Database db, {required List<String> columns}) async {
-    return await db.rawQuery(
+//Takes the 1st result returned from the Plant ID service & retrieves database information.
+//Stores the results in the DBResults class.
+  static void makeQuery({required Map<String,dynamic> data}) async{
+    final db = await database;
+    final [scientificName, family] = parseJsonData(data);
 
+//Names
+    final columns = CheckboxItems.sciNameAndFamily ? ['common_name'] : ['common_name', 'scientific_name', 'family'];
+
+    DBResults.names = await db.query('common_name_lookup',
+    columns: columns,
+    where: "WHERE scientific_name = ? AND family = ?",
+    whereArgs: [scientificName, family]
     );
+
+//Symptoms
+    DBResults.symptoms = await db.query('clinical_signs_lookup',
+    columns: ['symptom'],
+    where:"WHERE scientific_name = ? AND family = ?",
+    whereArgs: [scientificName, family]
+    );
+
+//Optional Toxic Principle query
+    if(CheckboxItems.toxicPrinciple){
+      DBResults.toxicPrinciple = await db.query('toxic_principle_lookup',
+      columns: ['toxic_principle'],
+      where: "WHERE scientific_name = ? AND family = ?",
+      whereArgs: [scientificName, family]
+      );
+    }
   }
+}
+
+class DBResults{
+  static List<Map<String, Object?>>? names, symptoms, toxicPrinciple;
 }
