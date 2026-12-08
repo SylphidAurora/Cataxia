@@ -147,8 +147,6 @@ class _HomeScreenState extends State<HomeScreen>{
 
 class Results extends StatelessWidget{
 
-  bool isLoading = true;
-
   Results ({super.key});
 
   @override
