@@ -5,6 +5,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:lottie/lottie.dart';
 import 'dart:io';
 
+//Ensure environment variables are loaded
 Future<void> initialize() async{
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: ".env");
@@ -27,6 +28,7 @@ class MainApp extends StatelessWidget {
   }
 }
 
+//1st screen. Select a plant photo to identify and additional information to retrieve from database.
 class HomeScreen extends StatefulWidget{
   const HomeScreen({super.key});
 
@@ -34,6 +36,7 @@ class HomeScreen extends StatefulWidget{
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
+//Checkbox States
 class CheckboxItems{
   static bool sciNameAndFamily = false;
   static bool toxicPrinciple = false;
@@ -68,11 +71,12 @@ class _HomeScreenState extends State<HomeScreen>{
       setState(() {
         isLoading = true;
       });
+
       try{
         final data = await ApiHandler.fetchData(File('assets/Lily.jpg'));
         DBHelper.makeQuery(data: data);
         if(!context.mounted) return;
-        Navigator.push(context, MaterialPageRoute(builder: (BuildContext context) => Results(data: data)));
+        Navigator.push(context, MaterialPageRoute(builder: (BuildContext context) => Results()));
       }
       finally {
         setState(() {
@@ -86,7 +90,7 @@ class _HomeScreenState extends State<HomeScreen>{
       //Fetching Data & Loading Results
       Center(child: Lottie.asset("assets/CatLoader.json", fit: BoxFit.scaleDown))
       :
-      //Data to Fetch
+      //Data Fetched
       SafeArea(
         child: Column(
           children: [
@@ -143,12 +147,9 @@ class _HomeScreenState extends State<HomeScreen>{
 
 class Results extends StatelessWidget{
 
-  final Map<String, dynamic> data;
   bool isLoading = true;
 
-
-  Results ({super.key, required this.data});
-
+  Results ({super.key});
 
   @override
   Widget build(BuildContext context) {
