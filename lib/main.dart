@@ -174,9 +174,15 @@ class Results extends StatelessWidget{
                         Spacer(flex: 2)
                       ],
                     ),
-                    Column(
+                    Column( //Retrieved Info
                       children: [
-                      //Retrieved Info
+                      CheckboxItems.commonNames ? Text(DBResults.names!.first.values.first.toString()) :
+                      Text(DBResults.names!.map((row) => row.values.join('')).join('\n')),
+                      Spacer(),
+                      if(CheckboxItems.sciNameAndFamily) ...[Text("${DBResults.scientificName}, ${DBResults.family}"), Spacer()],
+                      if(CheckboxItems.toxicPrinciple) ...[Text(DBResults.toxicPrinciple!.map((row)=> row.values.join('')).join('\n')), Spacer()],
+                      Text(DBResults.symptoms!.map((row) => row.values.join('')).join('\n')),
+                      Spacer(flex: 2)
                       ],
                     )
                   ],
