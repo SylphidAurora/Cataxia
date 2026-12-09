@@ -147,7 +147,7 @@ class _HomeScreenState extends State<HomeScreen>{
 
 class Results extends StatelessWidget{
 
-  Results ({super.key});
+  const Results ({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -166,9 +166,8 @@ class Results extends StatelessWidget{
                   children: [
                     Column(
                       children: [
-                        Text("Matched Name: "),
+                        CheckboxItems.commonNames ? Text("All Common Names: ") : Text("Common Name: "),
                         Spacer(),
-                        if (CheckboxItems.commonNames) ...[ Text("Additional Common Names: "), Spacer()],
                         if (CheckboxItems.sciNameAndFamily) ...[Text("Scientific Name & Family: "), Spacer()],
                         if (CheckboxItems.toxicPrinciple) ...[Text("Toxic Principle: "), Spacer()],
                         Text("Symptoms:"),
