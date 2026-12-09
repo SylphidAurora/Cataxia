@@ -29,21 +29,22 @@ class DBHelper{
   }
 
 //Finds the 1st result from the data retrieved by the API handler
-  static List<String> parseJsonData(Map<String, dynamic> data){
+  static void parseJsonData(Map<String, dynamic> data){
     final results = data['results'] as List<dynamic>?;
 
     final firstResult = results?.first as Map<String,dynamic>;
     final species = firstResult['species'];
     final family = species?['family'];
 
-    return [species?['scientificNameWithoutAuthor'], family?['scientificNameWithoutAuthor']];
+    DBResults.scientificName = species?['scientificNameWithoutAuthor'];
+    DBResults.family = family?['scientificNameWithoutAuthor'];
   }
 
 //Takes the 1st result returned from the Plant ID service & retrieves database information.
 //Stores the results in the DBResults class.
   static void makeQuery({required Map<String,dynamic> data}) async{
     final db = await database;
-    final [scientificName, family] = parseJsonData(data);
+    parseJsonData(data);
 
 //Names
     final columns = CheckboxItems.sciNameAndFamily ? ['common_name'] : ['common_name', 'scientific_name', 'family'];
@@ -51,14 +52,14 @@ class DBHelper{
     DBResults.names = await db.query('common_name_lookup',
     columns: columns,
     where: "WHERE scientific_name = ? AND family = ?",
-    whereArgs: [scientificName, family]
+    whereArgs: [DBResults.scientificName, DBResults.family]
     );
 
 //Symptoms
     DBResults.symptoms = await db.query('clinical_signs_lookup',
     columns: ['symptom'],
     where:"WHERE scientific_name = ? AND family = ?",
-    whereArgs: [scientificName, family]
+    whereArgs: [DBResults.scientificName, DBResults.family]
     );
 
 //Optional Toxic Principle query
@@ -66,7 +67,7 @@ class DBHelper{
       DBResults.toxicPrinciple = await db.query('toxic_principle_lookup',
       columns: ['toxic_principle'],
       where: "WHERE scientific_name = ? AND family = ?",
-      whereArgs: [scientificName, family]
+      whereArgs: [DBResults.scientificName, DBResults.family]
       );
     }
   }
@@ -74,4 +75,5 @@ class DBHelper{
 
 class DBResults{
   static List<Map<String, Object?>>? names, symptoms, toxicPrinciple;
+  static String scientificName = "", family = "";
 }
